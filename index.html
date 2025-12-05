@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TravelFolio - Himachal Winter Expedition</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-bg: #F3F4F6;
+            --color-primary: #1F2937;
+            --color-accent: #059669;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-bg);
+            color: #374151;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Smooth Reveal */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .reveal-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Dropdown Transitions */
+        .details-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out;
+            opacity: 0;
+        }
+        .details-expanded {
+            max-height: 1500px; /* Large enough for content */
+            opacity: 1;
+        }
+        .rotate-icon { transition: transform 0.3s ease; }
+        .rotate-180-deg { transform: rotate(180deg); }
+
+        /* Chart constraints */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            margin: 0 auto;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem !important; }
+            .hero-subtitle { font-size: 1.5rem !important; }
+            /* Mobile sticky nav at bottom */
+            .mobile-bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+                z-index: 100;
+                padding: 10px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        /* Print Overrides */
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .details-content { max-height: none !important; opacity: 1 !important; display: block !important; }
+            .print-hidden-toggle { display: none !important; }
+            .page-break-inside-avoid { break-inside: avoid; }
+            .mobile-bottom-nav { display: none !important; }
+        }
+    </style>
+</head>
+<body class="pb-20 md:pb-0">
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:block bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 transition-all duration-300 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="bg-emerald-600 text-white p-2 rounded-lg">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight serif text-gray-900">TravelFolio</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <select id="desktop-day-navigator" onchange="scrollToDay(this.value)" class="bg-gray-100 border-gray-200 text-gray-700 py-2 px-4 rounded text-sm font-medium cursor-pointer hover:bg-gray-200 transition">
+                        <option value="" disabled selected>Jump to Day...</option>
+                        <!-- Injected by JS -->
+                    </select>
+                    <button onclick="window.print()" class="bg-gray-900 hover:bg-black text-white px-5 py-2 rounded-full text-sm font-medium shadow-lg hover:shadow-xl transition flex items-center">
+                        <i class="fas fa-file-pdf mr-2"></i> Save PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Header Bar -->
+    <div class="md:hidden bg-white/90 backdrop-blur sticky top-0 z-50 px-4 py-3 shadow-sm flex justify-between items-center no-print">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-mountain text-emerald-600"></i>
+            <span class="font-bold text-lg serif text-gray-900">TravelFolio</span>
+        </div>
+        <button onclick="window.print()" class="text-xs bg-gray-900 text-white px-3 py-1.5 rounded-full">
+            <i class="fas fa-download mr-1"></i> PDF
+        </button>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative h-[50vh] md:h-[60vh] w-full overflow-hidden group">
+        <div class="absolute inset-0 bg-black/40 z-10"></div>
+        <!-- Hero: Snowy Himalayas -->
+        <img src="https://images.pexels.com/photos/1687147/pexels-photo-1687147.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
+             alt="Himachal Landscape" 
+             class="w-full h-full object-cover transition-transform duration-[10s] ease-in-out group-hover:scale-110">
+        
+        <div class="absolute inset-0 z-20 flex flex-col justify-center items-center text-center text-white px-4">
+            <span class="bg-emerald-600/90 backdrop-blur-sm text-white px-3 py-1 rounded-full text-[10px] md:text-xs font-bold tracking-widest uppercase mb-3 shadow-lg">Confirmed Trip</span>
+            <h1 id="trip-title" class="hero-title text-4xl md:text-7xl font-bold shadow-sm mb-2 leading-tight">Himachal Winter<br><span class="hero-subtitle font-light italic text-2xl md:text-6xl">Expedition</span></h1>
+            <p id="trip-dates" class="text-sm md:text-xl font-light tracking-wide bg-black/30 px-4 py-1.5 rounded-lg backdrop-blur-sm border border-white/20 mt-2">Dec 23, 2025 - Jan 01, 2026</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 -mt-10 relative z-30">
+        
+        <!-- Mobile Bottom Nav -->
+        <div class="md:hidden mobile-bottom-nav">
+            <div class="flex-grow mr-2">
+                <select id="mobile-day-navigator" onchange="scrollToDay(this.value)" class="w-full bg-gray-100 border-transparent text-gray-700 py-2 px-3 rounded-lg text-sm font-medium">
+                    <option value="" disabled selected>Go to Day...</option>
+                    <!-- Injected by JS -->
+                </select>
+            </div>
+            <div class="text-emerald-600 font-bold text-xs flex flex-col items-center justify-center px-2">
+                <i class="fas fa-chevron-up mb-0.5"></i>
+                <span>Nav</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Dashboard -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Stats Card -->
+                <div class="bg-white rounded-2xl shadow-xl p-5 md:p-6 border border-gray-100 reveal-on-scroll">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-800 serif">Trip Analytics</h3>
+                        <span class="text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full font-bold">10 Days</span>
+                    </div>
+                    
+                    <div class="chart-container mb-4">
+                        <canvas id="activityChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 no-print">
+                        <button onclick="expandAll()" class="w-full py-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition border border-emerald-200 active:bg-emerald-200">
+                            <i class="fas fa-layer-group mr-1"></i> Expand All Details
+                        </button>
+                    </div>
+
+                    <!-- Filter Tags -->
+                    <div class="mt-5 pt-5 border-t border-gray-100 no-print">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Filter by Type</p>
+                        <div class="flex flex-wrap gap-2" id="filter-container">
+                            <button onclick="filterItinerary('all')" class="flex-1 min-w-[60px] px-3 py-2 rounded-lg text-xs font-bold bg-gray-800 text-white shadow-sm">All</button>
+                            <button onclick="filterItinerary('sightseeing')" class="flex-1 min-w-[80px] px-3 py-2 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200 hover:border-emerald-500 hover:text-emerald-600 transition">Sights</button>
+                            <button onclick="filterItinerary('food')" class="flex-1 min-w-[60px] px-3 py-2 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200 hover:border-orange-500 hover:text-orange-600 transition">Food</button>
+                            <button onclick="filterItinerary('travel')" class="flex-1 min-w-[60px] px-3 py-2 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200 hover:border-blue-500 hover:text-blue-600 transition">Travel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Itinerary Timeline -->
+            <div class="lg:col-span-2">
+                <div class="flex items-center justify-between mb-6 reveal-on-scroll px-1">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 serif">Daily Itinerary</h2>
+                    <div class="h-1 w-16 bg-emerald-500 rounded-full"></div>
+                </div>
+
+                <div id="itinerary-container" class="space-y-6 pb-12">
+                    <!-- Dynamic Cards Injected Here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SCRIPT -->
+    <script>
+        // --- DATA WITH PEXELS IMAGES (More Reliable) ---
+        const itineraryData = {
+            days: [
+                {
+                    dayNum: 1, date: "Dec 23", fullDate: "Tue, Dec 23",
+                    title: "Arrival in Delhi", location: "New Delhi",
+                    summary: "Touchdown in Delhi. Evening exploration of the iconic India Gate.",
+                    // UPDATED: India Gate (Pexels)
+                    img: "https://images.pexels.com/photos/789750/pexels-photo-789750.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "02:00 PM", title: "Check-in", type: "travel", icon: "fa-suitcase", desc: "Zostel / Bloomrooms check-in." },
+                        { time: "06:00 PM", title: "India Gate", type: "sightseeing", icon: "fa-monument", desc: "Evening walk at Kartavya Path." },
+                        { time: "08:30 PM", title: "Dinner", type: "food", icon: "fa-utensils", desc: "North Indian feast at Pandara Road." }
+                    ]
+                },
+                {
+                    dayNum: 2, date: "Dec 24", fullDate: "Wed, Dec 24",
+                    title: "Gear & Departure", location: "Delhi -> Manali",
+                    summary: "Shopping for woolens and the overnight journey to the mountains.",
+                    // UPDATED: Winter Shopping/Market (Pexels)
+                    img: "https://images.pexels.com/photos/1036857/pexels-photo-1036857.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "11:00 AM", title: "Sarojini Nagar", type: "sightseeing", icon: "fa-tshirt", desc: "Winter shopping." },
+                        { time: "05:00 PM", title: "Majnu Ka Tilla", type: "food", icon: "fa-dumpling", desc: "Tibetan food pre-travel." },
+                        { time: "08:00 PM", title: "Bus to Manali", type: "travel", icon: "fa-bus", desc: "Volvo Semi-Sleeper (14 hrs)." }
+                    ]
+                },
+                {
+                    dayNum: 3, date: "Dec 25", fullDate: "Thu, Dec 25",
+                    title: "Christmas in Manali", location: "Old Manali",
+                    summary: "Waking up to snow. Christmas vibes in Old Manali.",
+                    img: "https://images.pexels.com/photos/1571442/pexels-photo-1571442.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "10:00 AM", title: "Check-in", type: "travel", icon: "fa-hotel", desc: "Transfer to Old Manali Hotel." },
+                        { time: "01:00 PM", title: "Hadimba Temple", type: "sightseeing", icon: "fa-gopuram", desc: "Visit the cedar forest temple." },
+                        { time: "08:00 PM", title: "Xmas Party", type: "fun", icon: "fa-music", desc: "Live music at The Lazy Dog." }
+                    ]
+                },
+                {
+                    dayNum: 4, date: "Dec 26", fullDate: "Fri, Dec 26",
+                    title: "Sissu & Tunnel", location: "Lahaul Valley",
+                    summary: "Crossing Atal Tunnel into the white desert of Lahaul.",
+                    img: "https://images.pexels.com/photos/3408744/pexels-photo-3408744.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "09:00 AM", title: "Atal Tunnel", type: "travel", icon: "fa-road", desc: "Drive through 9km tunnel." },
+                        { time: "11:00 AM", title: "Sissu Waterfall", type: "sightseeing", icon: "fa-icicles", desc: "Frozen waterfall sightseeing." },
+                        { time: "04:00 PM", title: "Cafe Time", type: "food", icon: "fa-coffee", desc: "Hot chocolate in Manali." }
+                    ]
+                },
+                {
+                    dayNum: 5, date: "Dec 27", fullDate: "Sat, Dec 27",
+                    title: "Into the Woods", location: "Jibhi",
+                    summary: "Drive to the pristine Tirthan Valley.",
+                    img: "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "10:00 AM", title: "Drive to Jibhi", type: "travel", icon: "fa-car-side", desc: "Scenic drive (3-4 hrs)." },
+                        { time: "03:00 PM", title: "Jibhi Waterfall", type: "sightseeing", icon: "fa-water", desc: "Walk to wooden bridges." },
+                        { time: "07:00 PM", title: "Bonfire", type: "fun", icon: "fa-fire", desc: "Dinner by the heater." }
+                    ]
+                },
+                {
+                    dayNum: 6, date: "Dec 28", fullDate: "Sun, Dec 28",
+                    title: "Jalori Pass Trek", location: "Shoja / Jalori",
+                    summary: "High altitude adventure to Serolsar Lake.",
+                    img: "https://images.pexels.com/photos/869258/pexels-photo-869258.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "09:00 AM", title: "Jalori Pass", type: "travel", icon: "fa-mountain", desc: "Drive to 10,800 ft." },
+                        { time: "11:00 AM", title: "Lake Trek", type: "sightseeing", icon: "fa-hiking", desc: "5km snow trek." },
+                        { time: "06:00 PM", title: "Rest", type: "fun", icon: "fa-bed", desc: "Relax after trek." }
+                    ]
+                },
+                {
+                    dayNum: 7, date: "Dec 29", fullDate: "Mon, Dec 29",
+                    title: "Parvati Valley", location: "Kasol",
+                    summary: "Enter the hippie heartland of Himachal.",
+                    img: "https://images.pexels.com/photos/189349/pexels-photo-189349.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "11:00 AM", title: "To Kasol", type: "travel", icon: "fa-taxi", desc: "Drive via Bhuntar." },
+                        { time: "02:00 PM", title: "Manikaran", type: "sightseeing", icon: "fa-praying-hands", desc: "Hot springs visit." },
+                        { time: "05:00 PM", title: "Chalal Walk", type: "sightseeing", icon: "fa-tree", desc: "River side walk." }
+                    ]
+                },
+                {
+                    dayNum: 8, date: "Dec 30", fullDate: "Tue, Dec 30",
+                    title: "Snow Village", location: "Tosh",
+                    summary: "Day trip to Tosh for panoramic views.",
+                    img: "https://images.pexels.com/photos/1571442/pexels-photo-1571442.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "10:00 AM", title: "To Barshaini", type: "travel", icon: "fa-car", desc: "Base point for Tosh." },
+                        { time: "11:30 AM", title: "Village Walk", type: "sightseeing", icon: "fa-camera", desc: "Explore Tosh." },
+                        { time: "02:00 PM", title: "Pink Floyd Cafe", type: "food", icon: "fa-pizza-slice", desc: "Lunch with a view." }
+                    ]
+                },
+                {
+                    dayNum: 9, date: "Dec 31", fullDate: "Wed, Dec 31",
+                    title: "New Year's Eve", location: "Kasol",
+                    summary: "Ringing in 2026 by the Parvati River.",
+                    img: "https://images.pexels.com/photos/1154638/pexels-photo-1154638.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "11:00 AM", title: "River Chill", type: "fun", icon: "fa-water", desc: "Relax by the river." },
+                        { time: "03:00 PM", title: "Shopping", type: "sightseeing", icon: "fa-shopping-bag", desc: "Souvenirs." },
+                        { time: "09:00 PM", title: "NYE Party", type: "fun", icon: "fa-glass-cheers", desc: "Bonfire & Music." }
+                    ]
+                },
+                {
+                    dayNum: 10, date: "Jan 01", fullDate: "Thu, Jan 01",
+                    title: "Homeward Bound", location: "Delhi",
+                    summary: "First brunch of 2026 and return journey.",
+                    img: "https://images.pexels.com/photos/2440009/pexels-photo-2440009.jpeg?auto=compress&cs=tinysrgb&w=800",
+                    activities: [
+                        { time: "11:00 AM", title: "Brunch", type: "food", icon: "fa-coffee", desc: "Evergreen Cafe." },
+                        { time: "05:00 PM", title: "Bus to Delhi", type: "travel", icon: "fa-bus", desc: "Overnight Volvo." }
+                    ]
+                }
+            ]
+        };
+
+        // --- RENDER LOGIC ---
+        
+        function initApp() {
+            renderTimeline();
+            renderStats();
+            populateDayDropdowns();
+            initObserver();
+        }
+
+        function populateDayDropdowns() {
+            const desktopSelect = document.getElementById('desktop-day-navigator');
+            const mobileSelect = document.getElementById('mobile-day-navigator');
+            
+            itineraryData.days.forEach(day => {
+                const optDesktop = document.createElement('option');
+                optDesktop.value = `day-${day.dayNum}`;
+                optDesktop.text = `Day ${day.dayNum}: ${day.date}`;
+                desktopSelect.appendChild(optDesktop);
+
+                const optMobile = document.createElement('option');
+                optMobile.value = `day-${day.dayNum}`;
+                optMobile.text = `D${day.dayNum} (${day.date})`;
+                mobileSelect.appendChild(optMobile);
+            });
+        }
+
+        function scrollToDay(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                const headerOffset = 80;
+                const elementPosition = element.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+                
+                element.classList.add('ring-4', 'ring-emerald-200');
+                setTimeout(() => element.classList.remove('ring-4', 'ring-emerald-200'), 1500);
+            }
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('itinerary-container');
+            container.innerHTML = '';
+
+            itineraryData.days.forEach((day, index) => {
+                const html = `
+                    <div id="day-${day.dayNum}" class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden border border-gray-100 reveal-on-scroll day-card group page-break-inside-avoid">
+                        
+                        <!-- Header / Summary (Clickable) -->
+                        <div class="relative h-40 md:h-48 cursor-pointer" onclick="toggleDetails(${index})">
+                            <!-- Removed Skeleton to ensure raw image loading -->
+                            <img src="${day.img}" alt="${day.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 absolute inset-0 z-10 bg-gray-200">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-20"></div>
+                            
+                            <div class="absolute bottom-0 left-0 p-4 md:p-6 text-white w-full flex justify-between items-end z-30">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="bg-emerald-500 text-xs font-bold px-2 py-0.5 rounded shadow-sm">Day ${day.dayNum}</span>
+                                        <span class="text-xs md:text-sm font-light text-gray-200">${day.fullDate}</span>
+                                    </div>
+                                    <h3 class="text-xl md:text-2xl font-bold serif leading-tight">${day.title}</h3>
+                                    <p class="text-xs md:text-sm text-gray-300 mt-1 flex items-center"><i class="fas fa-map-marker-alt mr-1"></i> ${day.location}</p>
+                                </div>
+                                <div class="bg-white/20 backdrop-blur-md rounded-full p-2 hover:bg-white/30 transition print-hidden-toggle w-8 h-8 flex items-center justify-center">
+                                    <i id="icon-${index}" class="fas fa-chevron-down text-white text-sm rotate-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dropdown Content -->
+                        <div id="details-${index}" class="details-content bg-white">
+                            <div class="p-4 md:p-6 border-t border-gray-100">
+                                <p class="text-gray-600 italic mb-6 text-sm border-l-4 border-emerald-500 pl-4 bg-emerald-50/50 py-2 rounded-r-lg">
+                                    "${day.summary}"
+                                </p>
+                                
+                                <div class="space-y-4 relative">
+                                    <div class="absolute left-[1.15rem] top-2 bottom-4 w-0.5 bg-gray-100"></div>
+
+                                    ${day.activities.map(act => `
+                                        <div class="activity-item relative flex gap-3 md:gap-4 group/item" data-type="${act.type}">
+                                            <div class="relative z-10 flex-shrink-0 w-10 h-10 rounded-full bg-white border-2 border-gray-100 text-gray-400 flex items-center justify-center text-sm shadow-sm group-hover/item:border-emerald-500 group-hover/item:text-emerald-600 transition-colors">
+                                                <i class="fas ${act.icon}"></i>
+                                            </div>
+                                            <div class="flex-grow pb-4 border-b border-gray-50 last:border-0">
+                                                <div class="flex items-center justify-between">
+                                                    <h5 class="font-bold text-gray-800 text-sm group-hover/item:text-emerald-700 transition-colors">${act.title}</h5>
+                                                    <span class="text-[10px] md:text-xs font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded">${act.time}</span>
+                                                </div>
+                                                <p class="text-xs md:text-sm text-gray-500 mt-1 leading-relaxed">${act.desc}</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Toggle Strip -->
+                        <div class="bg-gray-50 p-3 text-center border-t border-gray-100 cursor-pointer hover:bg-gray-100 transition print-hidden-toggle active:bg-gray-200" onclick="toggleDetails(${index})">
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider group-hover:text-emerald-600">
+                                <span id="text-${index}">Show Activities</span>
+                            </span>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function toggleDetails(index) {
+            const content = document.getElementById(`details-${index}`);
+            const icon = document.getElementById(`icon-${index}`);
+            const text = document.getElementById(`text-${index}`);
+            
+            if (content.classList.contains('details-expanded')) {
+                content.classList.remove('details-expanded');
+                icon.classList.remove('rotate-180-deg');
+                text.textContent = "Show Activities";
+            } else {
+                content.classList.add('details-expanded');
+                icon.classList.add('rotate-180-deg');
+                text.textContent = "Close Activities";
+            }
+        }
+
+        function expandAll() {
+            itineraryData.days.forEach((_, index) => {
+                const content = document.getElementById(`details-${index}`);
+                if (!content.classList.contains('details-expanded')) toggleDetails(index);
+            });
+        }
+
+        function filterItinerary(type) {
+            const buttons = document.querySelectorAll('#filter-container button');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-gray-800', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-600');
+            });
+            event.target.classList.remove('bg-white', 'text-gray-600');
+            event.target.classList.add('bg-gray-800', 'text-white');
+
+            expandAll();
+
+            const items = document.querySelectorAll('.activity-item');
+            items.forEach(item => {
+                if (type === 'all' || item.dataset.type === type) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function renderStats() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+            let types = { sightseeing: 0, food: 0, travel: 0, fun: 0 };
+            
+            itineraryData.days.forEach(day => {
+                day.activities.forEach(act => {
+                    if (types[act.type] !== undefined) types[act.type]++;
+                    else types.fun++;
+                });
+            });
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sightseeing', 'Food', 'Travel', 'Chill'],
+                    datasets: [{
+                        data: [types.sightseeing, types.food, types.travel, types.fun],
+                        backgroundColor: ['#10B981', '#F97316', '#6B7280', '#FCD34D'],
+                        hoverOffset: 10,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { usePointStyle: true, font: { family: 'Montserrat', size: 10 } } }
+                    },
+                    cutout: '75%'
+                }
+            });
+        }
+
+        function initObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
